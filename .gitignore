@@ -1,0 +1,8 @@
+.godot/
+*.translation
+export_user/
+export/*.exe
+export/*.pck
+*.tmp
+.DS_Store
+Thumbs.db
