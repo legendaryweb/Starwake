@@ -18,6 +18,11 @@ func _ready() -> void:
 	player.name = "PlayerShip"
 	player.position = Vector3(0, 0, 8)
 	add_child(player)
+	# Required hook: the corridor has to instance the escort spawner so pods
+	# and the live wing exist. Spawner lives under escorts/.
+	var escorts := EscortSpawner.new()
+	escorts.name = "EscortSpawner"
+	add_child(escorts)
 	var hud := Hud.new()
 	add_child(hud)
 
