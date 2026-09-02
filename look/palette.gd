@@ -23,6 +23,8 @@ var glow_tex: GradientTexture2D
 var dust: StandardMaterial3D
 var trail: StandardMaterial3D
 var nebula_puff: StandardMaterial3D
+var nebula_shell_purple: StandardMaterial3D
+var nebula_shell_orange: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -72,6 +74,8 @@ func _ready() -> void:
 	nebula_puff.emission_energy_multiplier = 0.45
 	nebula_puff.no_depth_test = false
 	nebula_puff.albedo_texture = glow_tex
+	nebula_shell_purple = _cloud_shell(Color(0.42, 0.16, 0.52, 0.09))
+	nebula_shell_orange = _cloud_shell(Color(0.72, 0.32, 0.10, 0.08))
 
 
 func _pbr(albedo: Color, metallic: float, roughness: float) -> StandardMaterial3D:
@@ -97,6 +101,18 @@ func _emit(albedo: Color, emission: Color, energy: float) -> StandardMaterial3D:
 	m.emission = emission
 	m.emission_energy_multiplier = energy
 	m.roughness = 0.48
+	return m
+
+
+func _cloud_shell(col: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = col
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.emission_enabled = true
+	m.emission = Color(col.r, col.g, col.b)
+	m.emission_energy_multiplier = 0.18
 	return m
 
 

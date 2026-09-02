@@ -82,32 +82,43 @@ func _lights() -> void:
 func _nebula() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 90210
-	# Layered noisy fog cells you actually fly through. Closer = denser.
-	var z := -20.0
+	var use_fog := RenderingServer.get_rendering_device() != null
+	# Layered clouds you actually fly through. Closer = denser.
+	var z := -16.0
 	while z > -LENGTH:
 		var dist := absf(z)
 		var denser := dist < 420.0
-		var count := 4 if denser else 2
+		var count := 3 if denser else 2
 		for i in count:
 			var side := -1.0 if rng.randf() < 0.5 else 1.0
 			var purple := rng.randf() < 0.55
 			var pos := Vector3(
-				side * rng.randf_range(8.0, 70.0),
-				rng.randf_range(-18.0, 22.0),
-				z + rng.randf_range(-18.0, 18.0)
+				side * rng.randf_range(2.0, 48.0),
+				rng.randf_range(-14.0, 16.0),
+				z + rng.randf_range(-14.0, 14.0)
 			)
-			var size := Vector3(
-				rng.randf_range(28.0, 64.0),
-				rng.randf_range(18.0, 40.0),
-				rng.randf_range(36.0, 80.0)
-			)
-			var density := (0.085 if denser else 0.045) * rng.randf_range(0.7, 1.2)
-			if purple:
-				_fog_cell(pos, size, Color(0.42, 0.16, 0.55), Color(0.28, 0.08, 0.36), density, 0.22)
-			else:
-				_fog_cell(pos, size, Color(0.72, 0.32, 0.10), Color(0.55, 0.18, 0.05), density, 0.2)
-		z -= rng.randf_range(70.0, 110.0)
+			var radius := rng.randf_range(14.0, 28.0) if denser else rng.randf_range(18.0, 36.0)
+			_cloud_ball(pos, radius, purple)
+			if use_fog:
+				var size := Vector3(radius * 2.2, radius * 1.6, radius * 2.4)
+				var density := (0.07 if denser else 0.04) * rng.randf_range(0.7, 1.15)
+				if purple:
+					_fog_cell(pos, size, Color(0.42, 0.16, 0.55), Color(0.28, 0.08, 0.36), density, 0.18)
+				else:
+					_fog_cell(pos, size, Color(0.72, 0.32, 0.10), Color(0.55, 0.18, 0.05), density, 0.16)
+		z -= rng.randf_range(48.0 if denser else 80.0, 78.0 if denser else 120.0)
 	_nebula_puffs()
+
+
+func _cloud_ball(pos: Vector3, radius: float, purple: bool) -> void:
+	var s := CSGSphere3D.new()
+	s.radius = radius
+	s.radial_segments = 12
+	s.rings = 8
+	s.position = pos
+	s.material = Palette.nebula_shell_purple if purple else Palette.nebula_shell_orange
+	s.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(s)
 
 
 func _fog_cell(pos: Vector3, size: Vector3, albedo: Color, emission: Color, density: float, emit_e: float) -> void:
