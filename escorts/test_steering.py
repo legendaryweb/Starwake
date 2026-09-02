@@ -129,29 +129,19 @@ def main() -> int:
         print("FAIL attack did not close on target")
         return 1
 
-    # Gear charges: collect twice, activate twice → two drones, then stronger-gun threshold.
-    charges = 0
+    # Two collected pods → two drones and a fatter gun.
     level = 0
     max_e = 4
 
-    def grant():
-        nonlocal charges
-        if level + charges >= max_e:
+    def launch():
+        nonlocal level
+        if level >= max_e:
             return False
-        charges += 1
-        return True
-
-    def activate():
-        nonlocal charges, level
-        if charges <= 0 or level >= max_e:
-            return False
-        charges -= 1
         level += 1
         return True
 
-    assert grant() and grant()
-    assert activate() and level == 1
-    assert activate() and level == 2
+    assert launch() and level == 1
+    assert launch() and level == 2
     gun_scale = 1.35 if level >= 2 else 1.0
     print("escort_level", level, "gun_scale", gun_scale)
     if gun_scale != 1.35:

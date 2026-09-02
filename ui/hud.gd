@@ -1,17 +1,11 @@
 extends CanvasLayer
 class_name Hud
 
-## Required hook: gear clicks activate speed / escort / gun / grow add-ons
-## (not weapon cycling). Pie is shown only after a drone is selected so
-## Command-mode LMB can ray-pick in 3D.
-
 var _mode: Label
 var _score: Label
 var _hint: Label
 var _pip: Control
 var _pie: PieMenu
-var _gear: Dictionary = {}
-var _sel: Node
 
 
 func _ready() -> void:
@@ -47,7 +41,7 @@ func _ready() -> void:
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(_hint)
 
-	_add_gear(root)
+	_add_stub_gear(root)
 	_pie = PieMenu.new()
 	root.add_child(_pie)
 
@@ -59,54 +53,28 @@ func _ready() -> void:
 
 	SW.score_changed.connect(_refresh)
 	SW.mode_changed.connect(func(_f): _refresh())
-	SW.gear_changed.connect(_refresh)
-	SW.escort_picked.connect(_on_escort_picked)
-	SW.escort_deselected.connect(_on_escort_deselected)
 	_refresh()
 
 
-func _add_gear(root: Control) -> void:
+func _add_stub_gear(root: Control) -> void:
 	var bar := HBoxContainer.new()
 	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	bar.position = Vector2(0, 0)
-	bar.offset_left = -270
-	bar.offset_right = 270
+	bar.offset_left = -210
+	bar.offset_right = 210
 	bar.offset_top = -92
 	bar.offset_bottom = -48
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_theme_constant_override("separation", 12)
 	root.add_child(bar)
-	for t in ["SPD", "ESC", "GUN", "GROW"]:
+	for t in ["SPD", "GUN", "GROW"]:
 		var b := Button.new()
 		b.text = t
 		b.custom_minimum_size = Vector2(120, 40)
 		b.modulate = Color(1.0, 0.62, 0.16, 0.45)
 		b.mouse_filter = Control.MOUSE_FILTER_STOP
-		b.pressed.connect(_on_gear.bind(t))
+		b.pressed.connect(func(): pass)
 		bar.add_child(b)
-		_gear[t] = b
-
-
-func _on_gear(t: String) -> void:
-	match t:
-		"SPD":
-			SW.activate_speed()
-		"ESC":
-			SW.activate_escort()
-		"GUN":
-			SW.activate_firepower()
-		"GROW":
-			SW.activate_growth()
-
-
-func _on_escort_picked(n: Node) -> void:
-	_sel = n
-	_refresh()
-
-
-func _on_escort_deselected() -> void:
-	_sel = null
-	_refresh()
 
 
 func _label(pos: Vector2, size_px: int) -> Label:
@@ -122,57 +90,19 @@ func _refresh(_a: Variant = null) -> void:
 	_mode.text = "FLY" if SW.is_fly() else ("COMMAND" if SW.is_command() else "CURSOR FREE")
 	_score.text = "SCORE  %d" % SW.score
 	if SW.is_command():
-		if _sel != null and is_instance_valid(_sel) and _sel.has_method("order_label"):
-			_hint.text = "DRONE %s · %s   ·   Flank / Hold / Attack   ·   MMB Fly   ·   scroll zoom" % [
-				str(int(_sel.get("slot")) + 1),
-				_sel.order_label()
-			]
-		else:
-			_hint.text = "LMB click a drone   ·   then Flank / Hold / Attack   ·   MMB Fly   ·   scroll zoom"
-		_pie.visible = _sel != null and is_instance_valid(_sel)
+		_hint.text = "LMB pick / UI   ·   gear stubs   ·   MMB Fly   ·   scroll zoom   ·   Esc cursor"
+		_pie.visible = true
 	else:
-		if SW.escort_ready:
-			_hint.text = "ESC launches a drone   ·   RMB thrust   ·   LMB fire   ·   MMB Command   ·   scroll zoom"
-		else:
-			_hint.text = "RMB thrust   ·   LMB fire   ·   MMB Command   ·   scroll zoom   ·   Esc cursor"
+		_hint.text = "RMB thrust   ·   LMB fire   ·   MMB Command   ·   scroll zoom   ·   Esc cursor"
 		_pie.visible = false
-	_paint_gear()
 	_mode.queue_redraw()
 	get_child(0).queue_redraw()
-
-
-func _paint_gear() -> void:
-	_lit("SPD", SW.speed_ready or SW.speed_active, "SPD" + (" ON" if SW.speed_active else ""))
-	var esc := "ESC"
-	if SW.escort_level > 0:
-		esc = "ESC %d" % SW.escort_level
-	if SW.escort_ready:
-		esc += " +"
-	_lit("ESC", SW.escort_ready or SW.escort_level > 0, esc)
-	_lit("GUN", SW.firepower_ready or SW.firepower_active, "GUN" + (" ON" if SW.firepower_active else ""))
-	var grow := "GROW"
-	if SW.growth_level > 0:
-		grow = "GROW %d" % SW.growth_level
-	_lit("GROW", SW.growth_ready, grow)
-
-
-func _lit(key: String, on: bool, text: String) -> void:
-	if not _gear.has(key):
-		return
-	var b: Button = _gear[key]
-	b.text = text
-	b.modulate = Color(1.0, 0.62, 0.16, 1.0 if on else 0.45)
 
 
 func _process(_delta: float) -> void:
 	_pip.queue_redraw()
 	if _pie.visible:
 		_pie.position_at(get_viewport().get_mouse_position())
-	if SW.is_command() and _sel != null and is_instance_valid(_sel) and _sel.has_method("order_label"):
-		_hint.text = "DRONE %s · %s   ·   Flank / Hold / Attack   ·   MMB Fly   ·   scroll zoom" % [
-			str(int(_sel.get("slot")) + 1),
-			_sel.order_label()
-		]
 
 
 func _draw_glass() -> void:

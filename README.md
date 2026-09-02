@@ -21,7 +21,7 @@ Export `.exe`: Project → Export → **Windows Desktop** (preset in `export_pre
 | Scroll wheel | Camera zoom: cockpit (0) ↔ chase (~0.35) ↔ far (1). You always see your ship. |
 | **Esc** | Free / recapture cursor (menus only — not movement) |
 
-Command mode: no thrust. LMB clicks a drone, then **Flank / Hold / Attack** on the pie. HUD gear (**SPD / ESC / GUN / GROW**) activates add-ons; it does not cycle weapons.
+Command mode: LMB is UI. Click a drone, then **Flank / Hold / Attack** on the pie (signals `order_hold` / `order_flank` / `order_attack`). No thrust.
 
 No WASD. No keyboard fly, shoot, or orders.
 
@@ -29,10 +29,9 @@ No WASD. No keyboard fly, shoot, or orders.
 
 Collectible charcoal fighters that fly *with* the ship. Orders are Homeworld-style from inside the cockpit, not an RTS map.
 
-1. Fly into an **escort pod** (tiny charcoal dart with an amber lamp — first one is just ahead of spawn).
-2. Click **ESC** on the HUD to launch a wingman. It forms up on your flank.
-3. Scroll out so you can see it. **MMB** into Command.
-4. **LMB** the drone (amber ring), then **Flank / Hold / Attack**.
+1. Fly into an **escort pod** (tiny charcoal dart with an amber lamp — first one is just ahead of spawn). A wingman launches and forms up on your flank.
+2. Scroll out so you can see it. **MMB** into Command.
+3. **LMB** the drone (amber ring), then **Flank / Hold / Attack**.
 
 | Order | What the drone does |
 | --- | --- |
@@ -40,7 +39,7 @@ Collectible charcoal fighters that fly *with* the ship. Orders are Homeworld-sty
 | **Hold** | Stops at that point in space and stations there. |
 | **Attack** | Hunts nearby junk and fires. |
 
-Upgrade: a second pod + **ESC** launches another drone and fattens the wing's bolts. **GUN** gear (while ON) also uses the existing firepower hook — drone shots hit harder with the player cannon.
+Upgrade: a second pod launches another drone and fattens the wing's bolts.
 
 Up to four drones. Stay in Fly to thrust; Command is for pointing at your wing.
 
@@ -50,7 +49,7 @@ Up to four drones. Stay in Fly to thrust; Command is for pointing at your wing.
 - Colorful nebula: teal/emerald left, fiery amber right, volumetric dust, warm sun bloom.
 - Asteroid **lane** to weave through. Hitting a rock bounces you.
 - Shoot drifting junk for score.
-- Amber HUD: score, Fly/Command, glass brackets, gear add-ons.
-- Escort drones: collect, launch, Command-click, Flank/Hold/Attack.
+- Amber HUD: score, Fly/Command, glass brackets.
+- Escort drones: collect a pod, Command-click, Flank/Hold/Attack.
 
 Not this pass: missions, multiplayer.

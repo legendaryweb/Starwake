@@ -47,8 +47,7 @@ func _process(delta: float) -> void:
 	match _phase:
 		"boot":
 			if _t > 0.4:
-				SW.grant_escort()
-				SW.activate_escort()
+				_launch_one()
 				_phase = "wait_spawn"
 				_t = 0.0
 		"wait_spawn":
@@ -97,8 +96,7 @@ func _process(delta: float) -> void:
 		"attack":
 			if not is_instance_valid(_junk):
 				print("headless: attack destroyed junk (start dist ", _attack_start, ")")
-				SW.grant_escort()
-				SW.activate_escort()
+				_launch_one()
 				_phase = "upgrade"
 				_t = 0.0
 			elif _t > 1.6:
@@ -107,15 +105,14 @@ func _process(delta: float) -> void:
 				if d >= _attack_start - 6.0:
 					_fail("attack did not close on junk")
 					return
-				SW.grant_escort()
-				SW.activate_escort()
+				_launch_one()
 				_phase = "upgrade"
 				_t = 0.0
 		"upgrade":
 			if _t > 0.3:
 				var n := _count_drones()
-				print("headless: wing size ", n, " escort_level ", SW.escort_level)
-				if n < 2 or SW.escort_level < 2:
+				print("headless: wing size ", n)
+				if n < 2:
 					_fail("second drone did not launch")
 					return
 				print("headless: OK")
@@ -131,6 +128,12 @@ func _find_drone() -> Escort:
 
 func _count_drones() -> int:
 	return get_tree().get_nodes_in_group("escorts").size()
+
+
+func _launch_one() -> void:
+	var wings := get_tree().get_nodes_in_group("escort_wing")
+	if not wings.is_empty() and wings[0] is Wing:
+		(wings[0] as Wing).launch_one()
 
 
 func _fail(msg: String) -> void:

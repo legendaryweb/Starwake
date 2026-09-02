@@ -27,16 +27,12 @@ var firepower_active: bool = false
 var speed_time: float = 0.0
 var firepower_time: float = 0.0
 var growth_level: int = 0
-var escort_ready: bool = false
-var escort_level: int = 0
-var _escort_charges: int = 0
 var integrity: float = 100.0
 var _regen_wait: float = 0.0
 
 const SPEED_DUR := 7.0
 const FP_DUR := 8.5
 const MAX_GROWTH := 6
-const MAX_ESCORTS := 4
 const AMBER := Color(1.0, 0.62, 0.16)
 
 
@@ -132,27 +128,6 @@ func activate_growth() -> void:
 	growth_ready = false
 	growth_level += 1
 	growth_applied.emit(growth_level)
-	gear_changed.emit()
-
-
-func grant_escort() -> void:
-	# Required hook: pickups and HUD gear share this with speed/gun/grow.
-	if escort_level + _escort_charges >= MAX_ESCORTS:
-		add_score(25)
-		return
-	_escort_charges += 1
-	escort_ready = true
-	gear_changed.emit()
-
-
-func activate_escort() -> void:
-	if cursor_released:
-		return
-	if _escort_charges <= 0 or escort_level >= MAX_ESCORTS:
-		return
-	_escort_charges -= 1
-	escort_ready = _escort_charges > 0
-	escort_level += 1
 	gear_changed.emit()
 
 

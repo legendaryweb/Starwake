@@ -63,5 +63,10 @@ func _process(delta: float) -> void:
 
 
 func collect() -> void:
-	SW.grant_escort()
+	var wings := get_tree().get_nodes_in_group("escort_wing")
+	var launched := false
+	if not wings.is_empty() and wings[0] is Wing:
+		launched = (wings[0] as Wing).launch_one()
+	if not launched:
+		SW.add_score(25)
 	queue_free()

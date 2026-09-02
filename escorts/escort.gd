@@ -230,6 +230,13 @@ func _try_fire(aim: Vector3) -> void:
 		host = get_tree().root
 	var bolt := Bolt.new()
 	host.add_child(bolt)
-	var fat := 1.35 if SW.escort_level >= 2 else 1.0
+	var fat := 1.35 if _wing_count() >= 2 else 1.0
 	bolt.setup(muzzle, aim, fat, SW.firepower_active)
 	_gun_cd = 0.07 if SW.firepower_active else 0.22
+
+
+func _wing_count() -> int:
+	var w := get_parent() as Wing
+	if w:
+		return w.drones().size()
+	return 1

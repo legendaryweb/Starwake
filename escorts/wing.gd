@@ -2,6 +2,9 @@ extends Node3D
 class_name Wing
 
 ## Owns the live wing: spawn, click-select in Command, apply pie orders.
+## Listens to PieMenu via SW.order_hold / order_flank / order_attack.
+
+const MAX_ESCORTS := 4
 
 var _player: Node3D
 var _drones: Array[Escort] = []
@@ -13,11 +16,10 @@ func setup(player: Node3D) -> void:
 
 
 func _ready() -> void:
+	add_to_group("escort_wing")
 	SW.order_hold.connect(_on_hold)
 	SW.order_flank.connect(_on_flank)
 	SW.order_attack.connect(_on_attack)
-	SW.gear_changed.connect(_sync_count)
-	_sync_count()
 
 
 func drones() -> Array[Escort]:
@@ -28,11 +30,13 @@ func selected_escort() -> Escort:
 	return _selected
 
 
-func _sync_count() -> void:
+func launch_one() -> bool:
 	if _player == null or not is_instance_valid(_player):
-		return
-	while _drones.size() < SW.escort_level:
-		_launch()
+		return false
+	if _drones.size() >= MAX_ESCORTS:
+		return false
+	_launch()
+	return true
 
 
 func _launch() -> void:
@@ -75,9 +79,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			picked = (n as Node).get_parent() as Escort
 	if picked:
 		_select(picked)
+		get_viewport().set_input_as_handled()
 	else:
 		_deselect()
-	get_viewport().set_input_as_handled()
 
 
 func _select(e: Escort) -> void:
@@ -97,19 +101,25 @@ func _deselect() -> void:
 		SW.escort_deselected.emit()
 
 
+func _order_targets() -> Array[Escort]:
+	if _selected != null and is_instance_valid(_selected):
+		return [_selected]
+	return _drones
+
+
 func _on_hold() -> void:
-	if _selected:
-		_selected.command_hold()
+	for e in _order_targets():
+		e.command_hold()
 
 
 func _on_flank() -> void:
-	if _selected:
-		_selected.command_flank()
+	for e in _order_targets():
+		e.command_flank()
 
 
 func _on_attack() -> void:
-	if _selected:
-		_selected.command_attack()
+	for e in _order_targets():
+		e.command_attack()
 
 
 func _over_ui() -> bool:

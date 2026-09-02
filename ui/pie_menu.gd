@@ -1,8 +1,7 @@
 extends Control
 class_name PieMenu
 
-## Command orders for the selected escort. Sits below the cursor so the
-## first LMB can still ray-pick a drone in 3D.
+## UI stub. Emits order signals for Coder2. Does not move escorts.
 
 var _hold: Button
 var _flank: Button
@@ -23,7 +22,7 @@ func _ready() -> void:
 
 
 func position_at(cursor: Vector2) -> void:
-	position = cursor + Vector2(-size.x * 0.5, 28)
+	position = cursor - Vector2(size.x * 0.5, 20)
 
 
 func _wedge(text: String, pos: Vector2) -> Button:
