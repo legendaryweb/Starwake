@@ -7,20 +7,24 @@ var _life: float = 2.1
 var _dmg: int = 1
 
 
-func setup(origin: Vector3, dir: Vector3, grow_scale: float, firepower: bool) -> void:
-	_dir = dir
+func setup(origin: Vector3, dir: Vector3, grow_scale: float, gun_level: int) -> void:
+	_dir = dir.normalized()
 	global_position = origin
-	look_at(origin + dir, Vector3.UP)
-	_speed = 260.0 if firepower else 210.0
-	_dmg = 2 if firepower else 1
+	if _dir.length_squared() > 0.0001:
+		var up := Vector3.UP
+		if absf(_dir.dot(up)) > 0.98:
+			up = Vector3.RIGHT
+		look_at_from_position(origin, origin + _dir, up)
+	_speed = 210.0 + 42.0 * float(gun_level)
+	_dmg = 1 + gun_level
 	collision_layer = 8
 	collision_mask = 2
 	monitorable = true
 	monitoring = true
 	var body := CSGBox3D.new()
 	var gs := clampf(grow_scale, 1.0, 2.6)
-	var fat := 1.45 if firepower else 1.0
-	body.size = Vector3(0.1 * gs * fat, 0.1 * gs * fat, 1.35 * gs)
+	var fat := 1.0 + 0.55 * float(gun_level)
+	body.size = Vector3(0.1 * gs * fat, 0.1 * gs * fat, 1.35 * gs * (1.0 + 0.18 * float(gun_level)))
 	body.material = Palette.bolt
 	body.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(body)
@@ -31,8 +35,8 @@ func setup(origin: Vector3, dir: Vector3, grow_scale: float, firepower: bool) ->
 	add_child(sh)
 	var light := OmniLight3D.new()
 	light.light_color = Palette.AMBER
-	light.light_energy = 2.2 * gs
-	light.omni_range = 6.0 * gs
+	light.light_energy = 1.4 * gs * (1.0 + 0.25 * float(gun_level))
+	light.omni_range = 4.5 * gs
 	light.shadow_enabled = false
 	add_child(light)
 	area_entered.connect(_on_area)

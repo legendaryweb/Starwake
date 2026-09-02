@@ -22,6 +22,7 @@ var grow_mat: StandardMaterial3D
 var glow_tex: GradientTexture2D
 var dust: StandardMaterial3D
 var trail: StandardMaterial3D
+var nebula_puff: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -29,7 +30,7 @@ func _ready() -> void:
 	hull_matte = _pbr(Color(0.018, 0.019, 0.022), 0.22, 0.7)
 	groove = _pbr(Color(0.01, 0.011, 0.013), 0.08, 0.92)
 	cockpit = _pbr(Color(0.014, 0.015, 0.017), 0.06, 0.88)
-	glass = _pbr(Color(0.025, 0.05, 0.07, 0.14), 0.1, 0.04)
+	glass = _pbr(Color(0.04, 0.07, 0.09, 0.08), 0.08, 0.04)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
 	amber_unlit = _unlit(AMBER)
@@ -37,14 +38,14 @@ func _ready() -> void:
 	engine_core = _unlit(Color(1.0, 0.62, 0.22))
 	engine_core.emission_enabled = true
 	engine_core.emission = Color(1.0, 0.40, 0.05)
-	engine_core.emission_energy_multiplier = 10.0
+	engine_core.emission_energy_multiplier = 3.2
 	rock = _pbr(Color(0.048, 0.042, 0.04), 0.18, 0.78)
 	drone = _pbr(Color(0.04, 0.045, 0.055), 0.45, 0.42)
 	drone_eye = _emit(Color(0.12, 0.05, 0.02), AMBER, 2.8)
 	bolt = _unlit(AMBER)
 	bolt.emission_enabled = true
 	bolt.emission = AMBER
-	bolt.emission_energy_multiplier = 7.0
+	bolt.emission_energy_multiplier = 3.2
 	pickup = _emit(Color(0.18, 0.07, 0.02), AMBER, 5.2)
 	grow_mat = _emit(Color(0.12, 0.05, 0.02), Color(1.0, 0.55, 0.14), 4.4)
 	glow_tex = _radial()
@@ -54,14 +55,23 @@ func _ready() -> void:
 	dust.vertex_color_use_as_albedo = true
 	dust.emission_enabled = true
 	dust.emission = Color(1.0, 0.55, 0.2)
-	dust.emission_energy_multiplier = 2.2
+	dust.emission_energy_multiplier = 0.9
 	trail = _unlit(Color(1.0, 0.48, 0.12, 0.8))
 	trail.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	trail.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	trail.emission_enabled = true
 	trail.emission = Color(1.0, 0.4, 0.08)
-	trail.emission_energy_multiplier = 6.0
+	trail.emission_energy_multiplier = 2.4
 	trail.no_depth_test = false
+	nebula_puff = _unlit(Color(0.7, 0.35, 0.55, 0.16))
+	nebula_puff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	nebula_puff.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	nebula_puff.vertex_color_use_as_albedo = true
+	nebula_puff.emission_enabled = true
+	nebula_puff.emission = Color(0.45, 0.18, 0.32)
+	nebula_puff.emission_energy_multiplier = 0.45
+	nebula_puff.no_depth_test = false
+	nebula_puff.albedo_texture = glow_tex
 
 
 func _pbr(albedo: Color, metallic: float, roughness: float) -> StandardMaterial3D:
