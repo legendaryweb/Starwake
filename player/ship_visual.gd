@@ -67,18 +67,19 @@ func _process(_delta: float) -> void:
 	# Idle is a dim ember. Thrust + higher SPD gear fans a brighter, faster flame.
 	var heat := _thrust * (0.55 + 0.18 * float(_gear))
 	for o in _nozzle_lights:
-		o.light_energy = 0.10 + heat * 1.35
+		o.light_energy = 0.16 + heat * 2.4
+		o.omni_range = 1.8 + heat * 2.2
 	for g in _nozzle_glows:
-		g.pixel_size = 0.007 + heat * 0.011
-		g.modulate.a = 0.16 + heat * 0.72
+		g.pixel_size = 0.010 + heat * 0.028
+		g.modulate.a = 0.18 + heat * 0.78
 	for t in _trails:
-		t.amount_ratio = 0.04 + heat * 0.96
+		t.amount_ratio = 0.05 + heat * 0.95
 		var pm := t.process_material as ParticleProcessMaterial
 		if pm:
-			pm.initial_velocity_min = 3.5 + _thrust * (8.0 + float(_gear) * 5.0)
-			pm.initial_velocity_max = 6.0 + _thrust * (14.0 + float(_gear) * 8.0)
-			pm.scale_min = 0.10 + heat * 0.12
-			pm.scale_max = 0.18 + heat * 0.22
+			pm.initial_velocity_min = 4.0 + _thrust * (10.0 + float(_gear) * 6.0)
+			pm.initial_velocity_max = 7.0 + _thrust * (18.0 + float(_gear) * 10.0)
+			pm.scale_min = 0.16 + heat * 0.22
+			pm.scale_max = 0.28 + heat * 0.40
 
 
 func _build() -> void:
@@ -187,6 +188,24 @@ func _build() -> void:
 	_box(self, Vector3(1.55, 0.1, 0.16), Vector3(0.0, 1.12, -1.05), pit)
 
 	_build_interior(pit, amber, emit)
+
+	var key := OmniLight3D.new()
+	key.name = "HullKey"
+	key.light_color = Color(1.0, 0.78, 0.55)
+	key.light_energy = 1.15
+	key.omni_range = 14.0
+	key.omni_attenuation = 1.4
+	key.position = Vector3(0.0, 4.2, -1.2)
+	key.shadow_enabled = false
+	add_child(key)
+	var rim := OmniLight3D.new()
+	rim.name = "HullRim"
+	rim.light_color = Color(0.55, 0.32, 0.85)
+	rim.light_energy = 0.55
+	rim.omni_range = 16.0
+	rim.shadow_enabled = false
+	rim.position = Vector3(0.0, 1.6, 5.5)
+	add_child(rim)
 
 
 func _build_interior(pit: Material, amber: Material, emit: Material) -> void:
@@ -324,25 +343,25 @@ func _nozzle(parent: Node, pos: Vector3, hull: Material, matte: Material) -> voi
 	_nozzle_lights.append(_omni(parent, pos + Vector3(0, 0, 0.7), 0.35, 2.4))
 	_nozzle_glows.append(_engine_sprite(parent, pos + Vector3(0, 0, 0.74)))
 	var p := GPUParticles3D.new()
-	p.amount = 28
-	p.lifetime = 0.32
-	p.preprocess = 0.05
-	p.visibility_aabb = AABB(Vector3(-2, -2, -1), Vector3(4, 4, 10))
+	p.amount = 36
+	p.lifetime = 0.42
+	p.preprocess = 0.08
+	p.visibility_aabb = AABB(Vector3(-3, -3, -1), Vector3(6, 6, 12))
 	p.position = pos + Vector3(0, 0, 0.68)
-	p.amount_ratio = 0.04
+	p.amount_ratio = 0.05
 	var pm := ParticleProcessMaterial.new()
 	pm.direction = Vector3(0, 0, 1)
-	pm.spread = 4.0
+	pm.spread = 5.0
 	pm.initial_velocity_min = 4.0
 	pm.initial_velocity_max = 7.0
 	pm.gravity = Vector3.ZERO
-	pm.scale_min = 0.10
-	pm.scale_max = 0.18
+	pm.scale_min = 0.16
+	pm.scale_max = 0.28
 	pm.color = Color(1.0, 0.55, 0.16, 0.85)
 	pm.color_ramp = _trail_ramp()
 	p.process_material = pm
 	var mesh := QuadMesh.new()
-	mesh.size = Vector2(0.14, 0.28)
+	mesh.size = Vector2(0.22, 0.48)
 	p.draw_pass_1 = mesh
 	p.material_override = Palette.trail
 	parent.add_child(p)

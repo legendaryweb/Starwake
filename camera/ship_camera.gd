@@ -6,9 +6,9 @@ class_name ShipCamera
 @export var zoom_t: float = 0.35
 var extra_back: float = 0.0
 
-const SEAT := Vector3(0.0, 0.88, -1.58)
-const CHASE := Vector3(0.0, 11.2, 11.2) # 45° above and behind, looking down
-const FAR := Vector3(0.0, 34.0, 46.0)
+const SEAT := Vector3(0.0, 0.90, -1.62)
+const CHASE := Vector3(0.0, 16.5, 11.0) # ~56° above and behind, looking down
+const FAR := Vector3(0.0, 38.0, 42.0)
 const CHASE_T := 0.35
 
 var _shown: float = 0.35
@@ -54,7 +54,6 @@ func _process(delta: float) -> void:
 		var pivot := get_parent() as Node3D
 		if pivot == null:
 			return
-		# Aim at the hull, slightly ahead, so the boom looks DOWN at the ship.
-		var ahead := lerpf(1.6, 10.0, _shown)
-		var look_pt := pivot.to_global(Vector3(0.0, 0.35, -ahead))
+		# Aim at the hull so the boom looks DOWN at the ship, not through the tail.
+		var look_pt := pivot.to_global(Vector3(0.0, 0.2, 0.6))
 		cam.look_at(look_pt, pivot.global_transform.basis.y)

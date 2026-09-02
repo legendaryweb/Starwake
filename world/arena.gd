@@ -63,16 +63,16 @@ func _env() -> void:
 func _lights() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.light_color = Color(1.0, 0.62, 0.38)
-	sun.light_energy = 0.48
+	sun.light_color = Color(1.0, 0.72, 0.48)
+	sun.light_energy = 0.85
 	sun.shadow_enabled = false
 	sun.position = Vector3(80, 70, 40)
 	add_child(sun)
 	sun.look_at(Vector3.ZERO, Vector3.UP)
 	var fill := DirectionalLight3D.new()
 	fill.name = "VioletFill"
-	fill.light_color = Color(0.42, 0.22, 0.62)
-	fill.light_energy = 0.22
+	fill.light_color = Color(0.48, 0.28, 0.70)
+	fill.light_energy = 0.42
 	fill.shadow_enabled = false
 	fill.position = Vector3(-90, 20, -30)
 	add_child(fill)
@@ -155,10 +155,9 @@ func _nebula_noise() -> NoiseTexture3D:
 
 
 func _nebula_puffs() -> void:
-	_puff_field(Vector3(0, 4, -240), Vector3(55, 28, 280), Color(0.62, 0.22, 0.48, 0.16), 220)
-	_puff_field(Vector3(-28, 2, -180), Vector3(40, 22, 220), Color(0.38, 0.14, 0.55, 0.18), 180)
-	_puff_field(Vector3(32, 6, -200), Vector3(42, 24, 240), Color(0.85, 0.38, 0.12, 0.14), 180)
-	_puff_field(Vector3(0, 0, -900), Vector3(80, 40, 700), Color(0.5, 0.2, 0.4, 0.10), 260)
+	_puff_field(Vector3(0, 4, -180), Vector3(40, 22, 200), Color(0.62, 0.22, 0.48, 0.12), 90)
+	_puff_field(Vector3(-22, 2, -140), Vector3(28, 16, 160), Color(0.38, 0.14, 0.55, 0.14), 70)
+	_puff_field(Vector3(24, 6, -150), Vector3(30, 16, 170), Color(0.85, 0.38, 0.12, 0.11), 70)
 
 
 func _puff_field(pos: Vector3, extents: Vector3, col: Color, amount: int) -> void:
@@ -177,8 +176,8 @@ func _puff_field(pos: Vector3, extents: Vector3, col: Color, amount: int) -> voi
 	pm.initial_velocity_max = 0.45
 	pm.direction = Vector3(0.08, 0.04, 0.2)
 	pm.spread = 180.0
-	pm.scale_min = 6.0
-	pm.scale_max = 16.0
+	pm.scale_min = 4.0
+	pm.scale_max = 9.0
 	pm.color = col
 	p.process_material = pm
 	var quad := QuadMesh.new()
@@ -189,9 +188,9 @@ func _puff_field(pos: Vector3, extents: Vector3, col: Color, amount: int) -> voi
 
 
 func _dust() -> void:
-	_dust_cloud(Vector3(0, 0, -180), Vector3(22, 14, 260), Color(1.0, 0.55, 0.22, 0.45), 420)
-	_dust_cloud(Vector3(-18, 4, -220), Vector3(18, 12, 240), Color(0.55, 0.25, 0.7, 0.4), 280)
-	_dust_cloud(Vector3(20, 2, -200), Vector3(18, 12, 240), Color(1.0, 0.4, 0.12, 0.4), 280)
+	_dust_cloud(Vector3(0, 0, -180), Vector3(22, 14, 260), Color(1.0, 0.55, 0.22, 0.45), 180)
+	_dust_cloud(Vector3(-18, 4, -220), Vector3(18, 12, 240), Color(0.55, 0.25, 0.7, 0.4), 120)
+	_dust_cloud(Vector3(20, 2, -200), Vector3(18, 12, 240), Color(1.0, 0.4, 0.12, 0.4), 120)
 
 
 func _dust_cloud(pos: Vector3, extents: Vector3, col: Color, amount: int) -> void:

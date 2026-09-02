@@ -2,7 +2,7 @@ extends Node
 
 const AMBER := Color(1.0, 0.62, 0.16)
 const AMBER_DIM := Color(0.72, 0.40, 0.08)
-const HULL := Color(0.028, 0.030, 0.034)
+const HULL := Color(0.055, 0.058, 0.064)
 const VOID := Color(0.004, 0.006, 0.012)
 
 var hull: StandardMaterial3D
@@ -58,6 +58,7 @@ func _ready() -> void:
 	dust.emission_enabled = true
 	dust.emission = Color(1.0, 0.55, 0.2)
 	dust.emission_energy_multiplier = 0.9
+	dust.albedo_texture = glow_tex
 	trail = _unlit(Color(1.0, 0.48, 0.12, 0.8))
 	trail.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	trail.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
@@ -74,8 +75,8 @@ func _ready() -> void:
 	nebula_puff.emission_energy_multiplier = 0.45
 	nebula_puff.no_depth_test = false
 	nebula_puff.albedo_texture = glow_tex
-	nebula_shell_purple = _cloud_shell(Color(0.42, 0.16, 0.52, 0.09))
-	nebula_shell_orange = _cloud_shell(Color(0.72, 0.32, 0.10, 0.08))
+	nebula_shell_purple = _cloud_shell(Color(0.50, 0.20, 0.62, 0.11))
+	nebula_shell_orange = _cloud_shell(Color(0.78, 0.38, 0.12, 0.10))
 
 
 func _pbr(albedo: Color, metallic: float, roughness: float) -> StandardMaterial3D:

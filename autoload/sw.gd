@@ -49,9 +49,9 @@ func add_score(v: int) -> void:
 
 
 func toggle_mode() -> void:
-	if cursor_released:
-		return
 	mode = Mode.COMMAND if mode == Mode.FLY else Mode.FLY
+	if cursor_released:
+		cursor_released = false
 	mode_changed.emit(mode == Mode.FLY)
 	_apply_mouse()
 
@@ -108,8 +108,6 @@ func grant_growth() -> void:
 
 
 func activate_speed() -> void:
-	if cursor_released:
-		return
 	speed_gear = speed_gear % SPEED_GEARS + 1
 	if speed_ready:
 		speed_ready = false
@@ -118,8 +116,6 @@ func activate_speed() -> void:
 
 
 func activate_firepower() -> void:
-	if cursor_released:
-		return
 	if not firepower_ready or gun_level >= MAX_GUN:
 		return
 	firepower_ready = false
@@ -131,8 +127,6 @@ func activate_firepower() -> void:
 
 
 func activate_growth() -> void:
-	if cursor_released:
-		return
 	if not growth_ready or growth_level >= MAX_GROWTH:
 		return
 	growth_ready = false
