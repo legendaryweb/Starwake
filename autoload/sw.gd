@@ -11,6 +11,7 @@ signal escort_deselected
 signal firepower_zone_changed(active: bool)
 signal speed_boost_changed(active: bool)
 signal growth_applied(level: int)
+signal gun_applied(level: int)
 signal integrity_changed(value: float)
 
 enum Mode { FLY, COMMAND }
@@ -24,14 +25,16 @@ var firepower_ready: bool = false
 var growth_ready: bool = false
 var speed_active: bool = false
 var firepower_active: bool = false
-var speed_time: float = 0.0
-var firepower_time: float = 0.0
+var speed_gear: int = 1
+var gun_level: int = 0
 var growth_level: int = 0
+var airspeed: float = 0.0
+var thrusting: bool = false
 var integrity: float = 100.0
 var _regen_wait: float = 0.0
 
-const SPEED_DUR := 7.0
-const FP_DUR := 8.5
+const SPEED_GEARS := 3
+const MAX_GUN := 4
 const MAX_GROWTH := 6
 const AMBER := Color(1.0, 0.62, 0.16)
 
@@ -46,9 +49,9 @@ func add_score(v: int) -> void:
 
 
 func toggle_mode() -> void:
-	if cursor_released:
-		return
 	mode = Mode.COMMAND if mode == Mode.FLY else Mode.FLY
+	if cursor_released:
+		cursor_released = false
 	mode_changed.emit(mode == Mode.FLY)
 	_apply_mouse()
 
@@ -80,10 +83,18 @@ func can_shoot() -> bool:
 
 func grant_speed() -> void:
 	speed_ready = true
+	if speed_gear < SPEED_GEARS:
+		speed_gear += 1
+	else:
+		add_score(25)
+	_sync_speed_flags()
 	gear_changed.emit()
 
 
 func grant_firepower() -> void:
+	if gun_level >= MAX_GUN:
+		add_score(30)
+		return
 	firepower_ready = true
 	gear_changed.emit()
 
@@ -97,32 +108,25 @@ func grant_growth() -> void:
 
 
 func activate_speed() -> void:
-	if cursor_released:
-		return
-	if not speed_ready or speed_active:
-		return
-	speed_ready = false
-	speed_active = true
-	speed_time = SPEED_DUR
-	speed_boost_changed.emit(true)
+	speed_gear = speed_gear % SPEED_GEARS + 1
+	if speed_ready:
+		speed_ready = false
+	_sync_speed_flags()
 	gear_changed.emit()
 
 
 func activate_firepower() -> void:
-	if cursor_released:
-		return
-	if not firepower_ready or firepower_active:
+	if not firepower_ready or gun_level >= MAX_GUN:
 		return
 	firepower_ready = false
-	firepower_active = true
-	firepower_time = FP_DUR
+	gun_level += 1
+	firepower_active = gun_level > 0
+	gun_applied.emit(gun_level)
 	firepower_zone_changed.emit(true)
 	gear_changed.emit()
 
 
 func activate_growth() -> void:
-	if cursor_released:
-		return
 	if not growth_ready or growth_level >= MAX_GROWTH:
 		return
 	growth_ready = false
@@ -137,19 +141,12 @@ func hit_rock(amount: float) -> void:
 	integrity_changed.emit(integrity)
 
 
+func _sync_speed_flags() -> void:
+	speed_active = speed_gear >= 3
+	speed_boost_changed.emit(speed_gear > 1)
+
+
 func _process(delta: float) -> void:
-	if speed_active:
-		speed_time -= delta
-		if speed_time <= 0.0:
-			speed_active = false
-			speed_boost_changed.emit(false)
-			gear_changed.emit()
-	if firepower_active:
-		firepower_time -= delta
-		if firepower_time <= 0.0:
-			firepower_active = false
-			firepower_zone_changed.emit(false)
-			gear_changed.emit()
 	if _regen_wait > 0.0:
 		_regen_wait -= delta
 	elif integrity < 100.0:

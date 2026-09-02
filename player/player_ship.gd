@@ -1,10 +1,9 @@
 extends CharacterBody3D
 class_name PlayerShip
 
-const BASE_SPEED := 32.0
-const BOOST_SPEED := 52.0
-const ACCEL := 14.0
-const COAST := 0.55
+const GEAR_SPEED := [0.0, 26.0, 44.0, 72.0]
+const ACCEL := 16.0
+const COAST := 0.72
 const SENS := 1.55
 
 var _pitch: float = 0.0
@@ -48,12 +47,13 @@ func _ready() -> void:
 	magnet.monitoring = true
 	var mag_shape := CollisionShape3D.new()
 	var sph := SphereShape3D.new()
-	sph.radius = 3.4
+	sph.radius = 5.2
 	mag_shape.shape = sph
 	magnet.add_child(mag_shape)
 	add_child(magnet)
 	magnet.area_entered.connect(_on_pickup)
 	SW.growth_applied.connect(_on_growth)
+	SW.gun_applied.connect(_on_gun)
 	up_direction = Vector3.UP
 
 
@@ -64,6 +64,10 @@ func _on_growth(level: int) -> void:
 	if box:
 		box.size = Vector3(10.5 + level * 0.4, 2.0, 12.5 + level * 1.28)
 		_col.position.z = 0.4 + level * 0.55
+
+
+func _on_gun(level: int) -> void:
+	_visual.apply_guns(level)
 
 
 func _input(event: InputEvent) -> void:
@@ -103,16 +107,19 @@ func _physics_process(delta: float) -> void:
 		_visual.rotation.z = -_yaw_visual
 
 	var thrusting := SW.can_thrust() and Input.is_action_pressed("thrust")
-	_visual.set_thrust(1.0 if thrusting else 0.0)
+	SW.thrusting = thrusting
+	_visual.set_thrust(1.0 if thrusting else 0.0, SW.speed_gear)
 	_visual.set_zoom(_camera._shown)
 	var look_dir := -_pivot.global_transform.basis.z
-	var max_spd := BOOST_SPEED if SW.speed_active else BASE_SPEED
+	var gear := clampi(SW.speed_gear, 1, 3)
+	var max_spd: float = GEAR_SPEED[gear]
 	max_spd *= 0.35 if SW.integrity < 12.0 else 1.0
 	if thrusting:
 		velocity = velocity.lerp(look_dir * max_spd, 1.0 - exp(-ACCEL * delta))
 	else:
 		velocity = velocity.lerp(Vector3.ZERO, 1.0 - exp(-COAST * delta))
 	move_and_slide()
+	SW.airspeed = velocity.length()
 	_resolve_rocks()
 
 
