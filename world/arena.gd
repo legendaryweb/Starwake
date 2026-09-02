@@ -113,7 +113,7 @@ func _nebula() -> void:
 func _fog_cell(pos: Vector3, size: Vector3, albedo: Color, emission: Color, density: float, emit_e: float) -> void:
 	var v := FogVolume.new()
 	v.size = size
-	v.shape = FogVolume.SHAPE_ELLIPSOID
+	v.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
 	v.position = pos
 	var m := FogMaterial.new()
 	m.density = density

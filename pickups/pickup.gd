@@ -15,17 +15,20 @@ func configure(k: Kind, size_mult: float, p: int) -> void:
 	monitoring = false
 	monitorable = true
 	var mat: Material = Palette.pickup if k != Kind.GROW else Palette.grow_mat
-	var core := CSGCylinder3D.new()
 	if k == Kind.GROW:
-		core = CSGBox3D.new()
-		(core as CSGBox3D).size = Vector3(0.55, 0.35, 1.1 + 0.4 * size_mult) * size_mult
+		var box := CSGBox3D.new()
+		box.size = Vector3(0.55, 0.35, 1.1 + 0.4 * size_mult) * size_mult
+		box.material = mat
+		box.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		add_child(box)
 	else:
-		core.radius = 0.28 * size_mult
-		core.height = 0.7 * size_mult
-		core.sides = 6
-	core.material = mat
-	core.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	add_child(core)
+		var cyl := CSGCylinder3D.new()
+		cyl.radius = 0.28 * size_mult
+		cyl.height = 0.7 * size_mult
+		cyl.sides = 6
+		cyl.material = mat
+		cyl.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		add_child(cyl)
 	var sh := CollisionShape3D.new()
 	var sph := SphereShape3D.new()
 	sph.radius = 1.1 * size_mult
@@ -33,8 +36,8 @@ func configure(k: Kind, size_mult: float, p: int) -> void:
 	add_child(sh)
 	var o := OmniLight3D.new()
 	o.light_color = Palette.AMBER
-	o.light_energy = 2.0 * size_mult
-	o.omni_range = 8.0 * size_mult
+	o.light_energy = 1.1 * size_mult
+	o.omni_range = 4.5 * size_mult
 	o.shadow_enabled = false
 	add_child(o)
 
