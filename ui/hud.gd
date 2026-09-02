@@ -76,8 +76,8 @@ func _add_gear(root: Control) -> void:
 	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	bar.offset_left = -210
 	bar.offset_right = 210
-	bar.offset_top = -92
-	bar.offset_bottom = -48
+	bar.offset_top = -118
+	bar.offset_bottom = -68
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_theme_constant_override("separation", 12)
 	root.add_child(bar)
