@@ -21,9 +21,27 @@ Export `.exe`: Project → Export → **Windows Desktop** (preset in `export_pre
 | Scroll wheel | Camera zoom: cockpit (0) ↔ chase (~0.35) ↔ far (1). You always see your ship. |
 | **Esc** | Free / recapture cursor (menus only — not movement) |
 
-Command mode: LMB is UI (pie stubs Hold/Flank/Attack). No thrust. Gear slots on the HUD are stubs this pass.
+Command mode: LMB is UI. Click a drone, then **Flank / Hold / Attack** on the pie (signals `order_hold` / `order_flank` / `order_attack`). No thrust.
 
 No WASD. No keyboard fly, shoot, or orders.
+
+## Drones
+
+Collectible charcoal fighters that fly *with* the ship. Orders are Homeworld-style from inside the cockpit, not an RTS map.
+
+1. Fly into an **escort pod** (tiny charcoal dart with an amber lamp — first one is just ahead of spawn). A wingman launches and forms up on your flank.
+2. Scroll out so you can see it. **MMB** into Command.
+3. **LMB** the drone (amber ring), then **Flank / Hold / Attack**.
+
+| Order | What the drone does |
+| --- | --- |
+| **Flank** | Default. Holds a wing slot beside/ahead of you and matches your flight. |
+| **Hold** | Stops at that point in space and stations there. |
+| **Attack** | Hunts nearby junk and fires. |
+
+Upgrade: a second pod launches another drone and fattens the wing's bolts.
+
+Up to four drones. Stay in Fly to thrust; Command is for pointing at your wing.
 
 ## Playable now
 
@@ -32,5 +50,6 @@ No WASD. No keyboard fly, shoot, or orders.
 - Asteroid **lane** to weave through. Hitting a rock bounces you.
 - Shoot drifting junk for score.
 - Amber HUD: score, Fly/Command, glass brackets.
+- Escort drones: collect a pod, Command-click, Flank/Hold/Attack.
 
-Not this pass: hull grow, gear upgrades, escort AI, missions, multiplayer.
+Not this pass: missions, multiplayer.
